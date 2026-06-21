@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  supplybrain-api:
+    build: .
+    container_name: supplybrain-api
+    ports:
+      - "8024:8024" # Isolated Port in AgentOS Range
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GST_PUBLIC_API_KEY=${GST_PUBLIC_API_KEY}
+      - DATA_GOV_IN_API_KEY=${DATA_GOV_IN_API_KEY}
+      - AGMARKNET_API_KEY=${AGMARKNET_API_KEY}
+      - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN}
+      - AGENTOS_SERVICE_TOKEN=${AGENTOS_SERVICE_TOKEN}
+      - REDIS_URL=redis://redis:6379/4
+      - POSTGRES_URL=postgresql://agentos:secret@postgres:5432/supplybrain
+    depends_on:
+      - redis
+      - postgres
+      - chromadb
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=agentos
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=supplybrain
+    ports:
+      - "5432:5432"
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
